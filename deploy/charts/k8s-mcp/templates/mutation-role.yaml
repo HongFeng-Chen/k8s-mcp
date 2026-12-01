@@ -1,6 +1,6 @@
 {{- if .Values.rbac.mutation.enabled }}
-# 受控变更 ClusterRole：仅 deployment 的 create/update/patch；
-# 明确禁止 pods/exec、secrets 写、delete 类高危动词。
+# 受控变更 ClusterRole：仅 deployment + namespace 的 create/update/patch；
+# 明确禁止 pods/exec、secrets 写、delete 类高危动词（删除命名空间属高危，不开放）。
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -11,6 +11,9 @@ rules:
   - apiGroups: ["apps"]
     resources: ["deployments", "deployments/scale"]
     verbs: ["get", "list", "watch", "update", "patch"]
+  - apiGroups: [""]
+    resources: ["namespaces"]
+    verbs: ["create", "get", "list", "watch", "update", "patch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding

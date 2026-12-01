@@ -23,6 +23,7 @@ permission:
     - local-path-storage
   mutation_allowed_kinds:
     - deployment
+    - namespace
   # 本地常用仓库前缀（前缀匹配）
   image_whitelist:
     - docker.io

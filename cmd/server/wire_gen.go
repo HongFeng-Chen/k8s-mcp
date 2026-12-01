@@ -40,7 +40,7 @@ func wireApp(cfg *config.Config) (*App, func(), error) {
 	bool2 := provideReadOnlyMode(cfg)
 	deploymentUsecase := application.NewDeploymentUsecase(deploymentRepo, riskControlService, resourcePermissionService, bool2, logLimits, auditFunc)
 	clusterRepo := repository.NewClusterRepo(client)
-	clusterUsecase := application.NewClusterUsecase(clusterRepo, riskControlService, resourcePermissionService, logLimits, auditFunc)
+	clusterUsecase := application.NewClusterUsecase(clusterRepo, riskControlService, resourcePermissionService, bool2, logLimits, auditFunc)
 	diagnosticsUsecase := application.NewDiagnosticsUsecase(auditFunc)
 	metrics := observability.NewMetrics()
 	mcpServerAdapter := mcpadapter.NewMCPServerAdapter(podUsecase, deploymentUsecase, clusterUsecase, diagnosticsUsecase, metrics, bool2)

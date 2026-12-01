@@ -56,10 +56,13 @@ func NewMCPServerAdapter(
 		tools.Register(srv, m, tools.NewRestartDeploymentTool(depUC))
 		tools.Register(srv, m, tools.NewScaleDeploymentTool(depUC))
 		tools.Register(srv, m, tools.NewPatchDeploymentImageTool(depUC))
+		tools.Register(srv, m, tools.NewCreateNamespaceTool(clusterUC))
+		tools.Register(srv, m, tools.NewPatchNamespaceTool(clusterUC))
 	}
 
-	// ---- 高危组（exec/delete/create）：v1 不实现，不注册。
-	//      exec 风险极高（容器逃逸、读宿主机），未来如需开放必须走审批流。 ----
+	// ---- 高危组（exec/delete）：v1 不实现，不注册。
+	//      exec 风险极高（容器逃逸、读宿主机），delete_namespace 会级联删除全部资源，
+	//      未来如需开放必须走审批流。 ----
 
 	return &MCPServerAdapter{mcpServer: srv}
 }

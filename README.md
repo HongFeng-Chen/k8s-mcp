@@ -10,15 +10,17 @@ MCP 只是**命令翻译 + 安全校验层**：LLM 自然语言 → MCP Tool →
 2. DDD 分层（`application` / `domain` / `infrastructure` / `presentation`），Helm 打包部署
 3. 全局只读开关 + 命名空间黑名单 + 仓库白名单 + 副本上下限，层层兜底
 
-## 工具清单（13 个）
+## 工具清单（15 个）
 
 | 组 | 工具 |
 |---|---|
 | 诊断 | `explain_error`（纯本地推理，把 CrashLoopBackOff / OOMKilled 等翻译成排查建议） |
 | 查询 | `list_pods` `list_deployments` `list_services` `list_namespaces` `get_pod` `get_deployment` `get_events` `get_pod_logs` `get_resource_yaml` |
-| 变更（受控 + 审计） | `restart_deployment` `scale_deployment` `patch_deployment_image` |
+| 变更（受控 + 审计） | `restart_deployment` `scale_deployment` `patch_deployment_image` `create_namespace` `patch_namespace` |
 
 查询默认走 Informer 本地缓存（`cache.enable`），降低 apiserver 压力；变更直连 apiserver。写能力由 `permission.read_only_mode` 控制：**为 true 时变更工具根本不注册**，LLM 看不到，领域层还会二次拦截。
+
+Namespace 变更同样受 `mutation_allowed_kinds`（需包含 `namespace`）、命名空间黑名单、全局只读开关约束。**删除命名空间属高危操作**（级联删除其中全部资源），风险等级 high，当前版本不注册为工具、领域层直接拒绝，保留方法待审批流接入。
 
 ## 配置
 
@@ -71,7 +73,7 @@ kubectl config set-cluster desktop --server=https://127.0.0.1:6443 \
 helm install k8s-mcp deploy/charts/k8s-mcp
 ```
 
-默认安装只读 ClusterRole（pod / deployment / service / configmap / event / namespace / node 的 get / list / watch）；需要变更能力时打开 `rbac.mutation.enabled`（仅 deployment 的 create / update / patch，不含 `pods/exec`），并把 `permission.readOnlyMode` 置为 false。容器内留空 `server.kubeconfig` 走 InClusterConfig。
+默认安装只读 ClusterRole（pod / deployment / service / configmap / event / namespace / node 的 get / list / watch）；需要变更能力时打开 `rbac.mutation.enabled`（仅 deployment + namespace 的 create / update / patch，不含 `pods/exec`、不含 delete），并把 `permission.readOnlyMode` 置为 false。容器内留空 `server.kubeconfig` 走 InClusterConfig。
 
 ## 可观测性
 

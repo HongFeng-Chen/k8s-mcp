@@ -31,6 +31,14 @@ const (
 	OpDelete          Operation = "delete_resource"
 	OpCreate          Operation = "create_resource"
 	OpUnknownMutation Operation = "unknown_mutation"
+
+	// Namespace 变更组（受控）。
+	OpCreateNamespace Operation = "create_namespace"
+	OpUpdateNamespace Operation = "update_namespace"
+	OpPatchNamespace  Operation = "patch_namespace"
+	OpApplyNamespace  Operation = "apply_namespace"
+	// Namespace 高危组：删除命名空间会级联删除其中全部资源。
+	OpDeleteNamespace Operation = "delete_namespace"
 )
 
 // RiskControlService 风险控制领域服务：判断操作等级并做准入判定。
@@ -44,9 +52,10 @@ func (s *RiskControlService) Level(op Operation) RiskLevel {
 	switch op {
 	case OpRead:
 		return RiskNormal
-	case OpRestart, OpScale, OpPatchImage:
+	case OpRestart, OpScale, OpPatchImage,
+		OpCreateNamespace, OpUpdateNamespace, OpPatchNamespace, OpApplyNamespace:
 		return RiskWarning
-	case OpExec, OpDelete, OpCreate, OpUnknownMutation:
+	case OpExec, OpDelete, OpCreate, OpDeleteNamespace, OpUnknownMutation:
 		return RiskHigh
 	default:
 		return RiskHigh // 未知操作一律按高危处理

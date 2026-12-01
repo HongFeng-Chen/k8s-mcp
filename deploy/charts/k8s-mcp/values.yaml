@@ -26,7 +26,7 @@ rbac:
       - events
       - namespaces
       - nodes
-  # 变更 ClusterRole（create/update/patch，仅 deployment；不含 pods/exec）
+  # 变更 ClusterRole（create/update/patch，仅 deployment + namespace；不含 pods/exec）
   mutation:
     enabled: false   # 与 permission.readOnlyMode 保持一致
 
@@ -46,6 +46,7 @@ permission:
     - kube-node-lease
   mutationAllowedKinds:
     - deployment
+    - namespace
   imageWhitelist:
     - docker.io/ourteam
   scaleLimit:

@@ -4,11 +4,13 @@ import (
 	"context"
 	"fmt"
 
-	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-
 	"k8s-mcp/internal/domain/entity"
 	"k8s-mcp/internal/infrastructure/k8sclient"
+
+	corev1 "k8s.io/api/core/v1"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/types"
+	applycorev1 "k8s.io/client-go/applyconfigurations/core/v1"
 )
 
 // ClusterRepo Namespace / Service / Event 仓储实现。
@@ -35,6 +37,56 @@ func (r *ClusterRepo) ListNamespaces(ctx context.Context) ([]entity.NamespaceInf
 		})
 	}
 	return out, nil
+}
+
+// NamespaceCreate 创建命名空间。
+func (r *ClusterRepo) NamespaceCreate(ctx context.Context, namespace *corev1.Namespace, opts metav1.CreateOptions) (*corev1.Namespace, error) {
+	out, err := r.client.Clientset.CoreV1().Namespaces().Create(ctx, namespace, opts)
+	if err != nil {
+		return nil, fmt.Errorf("create namespace: %w", err)
+	}
+	return out, nil
+}
+
+// NamespaceUpdate 更新命名空间。
+func (r *ClusterRepo) NamespaceUpdate(ctx context.Context, namespace *corev1.Namespace, opts metav1.UpdateOptions) (*corev1.Namespace, error) {
+	out, err := r.client.Clientset.CoreV1().Namespaces().Update(ctx, namespace, opts)
+	if err != nil {
+		return nil, fmt.Errorf("update namespace: %w", err)
+	}
+	return out, nil
+}
+
+// NamespaceUpdateStatus 更新命名空间状态。
+func (r *ClusterRepo) NamespaceUpdateStatus(ctx context.Context, namespace *corev1.Namespace, opts metav1.UpdateOptions) (*corev1.Namespace, error) {
+	out, err := r.client.Clientset.CoreV1().Namespaces().UpdateStatus(ctx, namespace, opts)
+	if err != nil {
+		return nil, fmt.Errorf("update namespace status: %w", err)
+	}
+	return out, nil
+}
+
+// NamespaceDelete 删除命名空间（级联删除其中全部资源，高危）。
+func (r *ClusterRepo) NamespaceDelete(ctx context.Context, name string, opts metav1.DeleteOptions) error {
+	if err := r.client.Clientset.CoreV1().Namespaces().Delete(ctx, name, opts); err != nil {
+		return fmt.Errorf("delete namespace: %w", err)
+	}
+	return nil
+}
+
+// NamespacePatch 局部更新命名空间。
+func (r *ClusterRepo) NamespacePatch(ctx context.Context, name string, pt types.PatchType, data []byte, opts metav1.PatchOptions, subresources ...string) (*corev1.Namespace, error) {
+	return r.client.Clientset.CoreV1().Namespaces().Patch(ctx, name, pt, data, opts, subresources...)
+}
+
+// NamespaceApply Server-Side Apply 创建/更新命名空间。
+func (r *ClusterRepo) NamespaceApply(ctx context.Context, namespace *applycorev1.NamespaceApplyConfiguration, opts metav1.ApplyOptions) (*corev1.Namespace, error) {
+	return r.client.Clientset.CoreV1().Namespaces().Apply(ctx, namespace, opts)
+}
+
+// NamespaceApplyStatus Server-Side Apply 更新命名空间状态（配置必须含 status 字段）。
+func (r *ClusterRepo) NamespaceApplyStatus(ctx context.Context, namespace *applycorev1.NamespaceApplyConfiguration, opts metav1.ApplyOptions) (*corev1.Namespace, error) {
+	return r.client.Clientset.CoreV1().Namespaces().ApplyStatus(ctx, namespace, opts)
 }
 
 func (r *ClusterRepo) ListServices(ctx context.Context, ns string, limit int) ([]entity.Service, error) {

@@ -1,5 +1,6 @@
 // Package dto 应用层入参/出参：纯数据载体，不含行为。
 // 接入层负责把 MCP raw args 反序列化到这里；应用层不感知 MCP 协议。
+// 本包保持零外部依赖（不含 client-go 类型），保证应用层入参稳定。
 package dto
 
 // ListPodsInput list_pods 入参。
@@ -78,4 +79,20 @@ type PatchDeploymentImageInput struct {
 // ExplainErrorInput explain_error 入参。
 type ExplainErrorInput struct {
 	Error string `json:"error"`
+}
+
+// ---------- Namespace 变更组入参 ----------
+
+// CreateNamespaceInput create_namespace 入参。
+type CreateNamespaceInput struct {
+	Name        string            `json:"name"`
+	Labels      map[string]string `json:"labels,omitempty"`
+	Annotations map[string]string `json:"annotations,omitempty"`
+}
+
+// PatchNamespaceInput patch_namespace 入参（merge patch，只更新给出的键）。
+type PatchNamespaceInput struct {
+	Name        string            `json:"name"`
+	Labels      map[string]string `json:"labels,omitempty"`
+	Annotations map[string]string `json:"annotations,omitempty"`
 }

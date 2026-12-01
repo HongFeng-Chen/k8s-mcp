@@ -46,7 +46,7 @@ func ToHint(err error) string {
 	case errors.Is(err, ErrHighRiskNeedApproval):
 		return "被拒绝：该操作属于高危操作（exec/delete/create 等），默认关闭且需要人工审批，请勿重试。"
 	case errors.Is(err, ErrResourceNotAllowed):
-		return "被拒绝：该资源类型不在允许变更的白名单内，当前仅允许对 Deployment 做受控变更。"
+		return "被拒绝：该资源类型不在允许变更的白名单内，当前仅允许对 Deployment 与 Namespace 做受控变更。"
 	case errors.Is(err, ErrReplicaExceedLimit):
 		return "被拒绝：副本数超过配置的最大上限，请缩小副本数后重试。"
 	case errors.Is(err, ErrReplicaBelowLimit):

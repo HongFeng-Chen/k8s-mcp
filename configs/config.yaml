@@ -22,9 +22,10 @@ permission:
     - kube-system
     - kube-public
     - kube-node-lease
-  # 允许变更的资源类型（v1 仅 Deployment）
+  # 允许变更的资源类型（deployment + namespace）
   mutation_allowed_kinds:
     - deployment
+    - namespace
   # 镜像仓库白名单（patch_deployment_image 用）
   # 支持前缀匹配：docker.io/ourteam 允许该组织下所有镜像
   image_whitelist:

@@ -7,6 +7,11 @@ import (
 
 	"k8s-mcp/internal/domain/entity"
 	"k8s-mcp/internal/domain/vo"
+
+	v1 "k8s.io/api/core/v1"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/types"
+	applycorev1 "k8s.io/client-go/applyconfigurations/core/v1"
 )
 
 // PodRepo Pod 仓储接口。
@@ -36,8 +41,22 @@ type DeploymentRepo interface {
 }
 
 // ClusterRepo 集群基础对象仓储接口（Namespace / Service / Event）。
+// Namespace 变更方法直接透传 client-go 原生签名；安全校验收口在应用层 + 领域层。
 type ClusterRepo interface {
 	ListNamespaces(ctx context.Context) ([]entity.NamespaceInfo, error)
+
+	// Namespace 变更组。
+	NamespaceCreate(ctx context.Context, namespace *v1.Namespace, opts metav1.CreateOptions) (*v1.Namespace, error)
+	NamespaceUpdate(ctx context.Context, namespace *v1.Namespace, opts metav1.UpdateOptions) (*v1.Namespace, error)
+	NamespaceUpdateStatus(ctx context.Context, namespace *v1.Namespace, opts metav1.UpdateOptions) (*v1.Namespace, error)
+	NamespaceDelete(ctx context.Context, name string, opts metav1.DeleteOptions) error
+	NamespacePatch(ctx context.Context, name string, pt types.PatchType, data []byte, opts metav1.PatchOptions, subresources ...string) (*v1.Namespace, error)
+	// NamespaceApply Server-Side Apply；ApplyStatus 必须保证配置里带 status 字段，
+	// 否则 apiserver 报 "must provide a value for field 'status'"。
+	NamespaceApply(ctx context.Context, namespace *applycorev1.NamespaceApplyConfiguration, opts metav1.ApplyOptions) (*v1.Namespace, error)
+	NamespaceApplyStatus(ctx context.Context, namespace *applycorev1.NamespaceApplyConfiguration, opts metav1.ApplyOptions) (*v1.Namespace, error)
+
+	// Service / Event 查询组。
 	ListServices(ctx context.Context, ns string, limit int) ([]entity.Service, error)
 	GetService(ctx context.Context, ns, name string) (*entity.Service, error)
 	GetServiceYAML(ctx context.Context, ns, name string) (string, error)
